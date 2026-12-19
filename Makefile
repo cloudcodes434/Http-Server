@@ -1,3 +1,4 @@
+# Copyright (c) 2026 cloudcodes434
 CXX      := g++
 CXXFLAGS := -std=c++23 -Wextra -Wall
 

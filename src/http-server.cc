@@ -1,3 +1,4 @@
+// Copyright (c) 2026 cloudcodes434
 #include <iostream>
 #include <errno.h>
 #include <filesystem>
@@ -74,7 +75,7 @@ int main(void) {
 
         const char* address = "public/index.html";
 
-        std::ifstream file(address, std::ios::binary | std::ios::ate);
+        std::ifstream file(address, std::ios::binary | std::ios::ate;
 
 
         if(!file.is_open()){
