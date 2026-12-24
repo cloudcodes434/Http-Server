@@ -1,6 +1,6 @@
 // Copyright (c) 2026 cloudcodes434
 #include <iostream>
-#include <errno.h>
+#include <erno.h>
 #include <filesystem>
 #include <fstream>
 #include <unistd.h>
