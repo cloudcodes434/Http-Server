@@ -23,7 +23,7 @@ $(BUILD)/http-server-output.o: $(SRC)
 
 run: $(BUILD)/http-server-output
 	@printf "$(GREEN)[EXECUTING]$(RESET) Executing the program . . .\n"
-	./$(BUILD)/http-server-output
+	proxychains ./$(BUILD)/http-server-output
 
 clean:
 	@printf "$(RED)[REMOVING]$(RESET) Removing build/ directory . . .\n"

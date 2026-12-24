@@ -16,7 +16,7 @@
 #define LISTEN_BACKLOG 10
 
 int main(void) {
-    int server_fd = socket(AF_INET, SOCK_STREAM, 0); // Ensures IPv4 & TCP enable
+    int server_fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP); // Ensures IPv4 & TCP enable
     int opt_val = 1;
 
     if (server_fd == -1) {
@@ -36,8 +36,9 @@ int main(void) {
     sockaddr_in addr {};                                // Allocate a 16-byte block memory for `addr`
     addr.sin_family = AF_INET;                          // Creates our configuration for IPv4 for (BIND())
     addr.sin_port = htons(PORT);                        // Sets our PORT in network bytre order
-    inet_pton(AF_INET, "127.0.0.1", &addr.sin_addr);    // Creates our IP-address and convert it into a network-structure(Binary)
+    inet_pton(AF_INET, "0.0.0.0", &addr.sin_addr);    // Creates our IP-address and convert it into a network-structure(Binary)
 
+    //-------------------------------//
     sockaddr_in peer_addr {};
     /*
      * Inside of addr it has:
@@ -62,20 +63,26 @@ int main(void) {
 
     std::printf("Awaitng a HOST-Connection: \n");
 
-    char buff[1024]; // Size of how much HTML could display
+    char recv_buff[4024]; // Buffer for incoming client/Nmap requests
+    char send_buff[4024]; // Size of how much HTML, JS, CSS could display
 
     while (true) {
         socklen_t peer_addr_size = sizeof(peer_addr);       // ensures it's a 16-byte block of memory
         int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&peer_addr), &peer_addr_size); // Accepts server_fd connections requst, store it inside of `peer_addr`, and create a new client_fd for that client.
 
-        ssize_t byte_read = recv(client_fd, buff, sizeof(buff) - 1, 0); // Sets the arguments for read and also allocate space for '\0'.
+        if(client_fd >= 0){
+            char client_IP[INET_ADDRSTRLEN];   // Allocates a 16-bytes buffer to hold an IPv4 address string [`client-addr`]
 
+            inet_ntop(AF_INET, &peer_addr.sin_addr, client_IP, INET_ADDRSTRLEN);  // Convert the binary for`peer-addr`  into a readable string
 
-        //TODO make a .index.html and read it and output the content using write; store the size inside of snpritnf.
+            std::printf("[+] Connection from %s\n", client_IP) ;
+        }
+
+        ssize_t byte_read = recv(client_fd, recv_buff, sizeof(recv_buff) - 1, 0); // Sets the arguments for read and also allocate space for '\0'.
 
         const char* address = "public/index.html";
 
-        std::ifstream file(address, std::ios::binary | std::ios::ate;
+        std::ifstream file(address, std::ios::binary | std::ios::ate);
 
 
         if(!file.is_open()){
@@ -88,8 +95,8 @@ int main(void) {
         file.read(&html[0], html.size());
 
         std::snprintf(
-            buff, // Gets the buffer
-            sizeof(buff),
+            send_buff, // Gets the send buffer
+            sizeof(send_buff),
                       "HTTP/1.1 200 OK\r\n" // Ensures the request is successfully made
                       "Content-Type: text/html\r\n" // sets
                       "Content-Length: %zu\r\n"
@@ -100,24 +107,24 @@ int main(void) {
                       html.c_str()
         );
 
-        ssize_t byte_write = send(client_fd, buff, std::strlen(buff), MSG_NOSIGNAL); // Write the .html content for the client
+        ssize_t byte_write = send(client_fd, send_buff, std::strlen(send_buff), MSG_NOSIGNAL); // Write the .html content for the client
 
         if (byte_write == -1) {
             if(errno == EPIPE || errno == ECONNRESET){
-               perror("Error[byte_send]");
+                perror("Error[byte_send]\n");
                 close(client_fd);
                 continue;
             }
             perror("ERROR[byte_send_another]");
             close(client_fd);
             continue;
-          } else {
-            std::printf("Successfully init [byte_write]");
+        } else {
+            std::printf("Successfully init [byte_write]\n");
         }
 
         if (byte_read > 0) {
-            byte_read[buff] = '\0'; // sets '\0 to our buffer to prevent a 'Buffer-Over-Read'
-            std::printf("%s\n", buff);
+            recv_buff[byte_read] = '\0'; // sets '\0' to our buffer to prevent a 'Buffer-Over-Read'
+            std::printf("%s\n", recv_buff);
         } else if (byte_read == -1) {
             perror("ERROR[byte_read]");
             return EXIT_FAILURE;
@@ -127,7 +134,7 @@ int main(void) {
             perror("Error [client_Fd]");
             return EXIT_FAILURE;
         } else {
-            std::printf("Waiting for HOST:");
+            std::printf("Waiting for HOST:\n");
         }
 
         close(client_fd);
