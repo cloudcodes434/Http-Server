@@ -1,0 +1,14 @@
+TODO
+    [ ]  Create a send_all function that handles missing data
+    [ ] Pass in a file-describer, and the data as a string
+    [ ] Always loop it so that we can keep sending data until all is sent.
+            [ ] Create "sent" as a signed size int, ensure It's set to 0; because we have no data within it
+            [ ] If the size of the sent is less-than-greater than the data then we'll want it to send all the data
+            [ ] Sent which will tell us how many bytes our TCP accpeted; then resumes and continue sending the remaining bytes those missing bytes
+            [ ] Add error handling for "EINS"
+            [ ] Then after if we continued and we've recived every-data then we'll return false
+
+
+
+
+        size of 1000 messages -> sent 500 - 1000 = 500 / repeat untill we get 1000
